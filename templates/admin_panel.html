@@ -1,0 +1,212 @@
+{% extends "base.html" %}
+
+{% block title %}Admin-Panel - Städtisches Klinikum Hamburg{% endblock %}
+
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <div>
+        <h1><i class="fas fa-crown text-warning"></i> Administrator-Panel</h1>
+        <div class="mt-2">
+            <span class="badge bg-warning text-dark me-2">
+                <i class="fab fa-discord"></i> {{ user.display_name or user.username }}
+            </span>
+            <span class="badge bg-danger">
+                <i class="fas fa-shield-alt"></i> Administrator
+            </span>
+        </div>
+    </div>
+    <div class="text-end">
+        <button class="btn btn-sm btn-outline-primary me-2" onclick="refreshPermissions()">
+            <i class="fas fa-sync-alt"></i> Berechtigungen aktualisieren
+        </button>
+        <a href="{{ url_for('logout') }}" class="btn btn-sm btn-outline-danger">
+            <i class="fas fa-sign-out-alt"></i> Abmelden
+        </a>
+    </div>
+</div>
+
+<div class="alert alert-warning mb-4">
+    <i class="fas fa-exclamation-triangle"></i>
+    <strong>Administrator-Bereich:</strong> Sie haben Vollzugriff auf alle Klinikum-Daten. 
+    Behandeln Sie diese Informationen vertraulich.
+</div>
+
+<!-- Statistiken -->
+<div class="row mb-4">
+    <div class="col-md-3">
+        <div class="card bg-primary text-white">
+            <div class="card-body text-center">
+                <i class="fas fa-file-invoice fa-2x mb-2"></i>
+                <h4>{{ stats.total_rechnungen }}</h4>
+                <small>Rechnungen gesamt</small>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-3">
+        <div class="card bg-success text-white">
+            <div class="card-body text-center">
+                <i class="fas fa-euro-sign fa-2x mb-2"></i>
+                <h4>{{ stats.total_amount|currency }} €</h4>
+                <small>Gesamtumsatz</small>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-3">
+        <div class="card bg-info text-white">
+            <div class="card-body text-center">
+                <i class="fas fa-users fa-2x mb-2"></i>
+                <h4>{{ stats.unique_patients }}</h4>
+                <small>Patienten</small>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-3">
+        <div class="card bg-warning text-dark">
+            <div class="card-body text-center">
+                <i class="fas fa-user-md fa-2x mb-2"></i>
+                <h4>{{ stats.unique_doctors }}</h4>
+                <small>Ärzte</small>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Admin-Aktionen -->
+<div class="row mb-4">
+    <div class="col-md-4">
+        <div class="card">
+            <div class="card-header">
+                <h5><i class="fas fa-list"></i> Rechnungen verwalten</h5>
+            </div>
+            <div class="card-body">
+                <p>Alle Rechnungen einsehen und verwalten</p>
+                <a href="{{ url_for('rechnungen_liste') }}" class="btn btn-primary">
+                    <i class="fas fa-eye"></i> Alle Rechnungen anzeigen
+                </a>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-4">
+        <div class="card">
+            <div class="card-header">
+                <h5><i class="fas fa-download"></i> Daten exportieren</h5>
+            </div>
+            <div class="card-body">
+                <p>Rechnungsdaten als CSV exportieren</p>
+                <button class="btn btn-success" onclick="exportData()">
+                    <i class="fas fa-file-csv"></i> CSV Export
+                </button>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-4">
+        <div class="card">
+            <div class="card-header">
+                <h5><i class="fas fa-cog"></i> System-Info</h5>
+            </div>
+            <div class="card-body">
+                <p>Server-Status und Konfiguration</p>
+                <button class="btn btn-info" onclick="showSystemInfo()">
+                    <i class="fas fa-info-circle"></i> System-Info
+                </button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Letzte Rechnungen -->
+<div class="card">
+    <div class="card-header">
+        <h5><i class="fas fa-clock"></i> Letzte Rechnungen</h5>
+    </div>
+    <div class="card-body">
+        {% if rechnungen %}
+        <div class="table-responsive">
+            <table class="table table-striped">
+                <thead>
+                    <tr>
+                        <th>Datum</th>
+                        <th>Patient</th>
+                        <th>Arzt</th>
+                        <th>Betrag</th>
+                        <th>Aktionen</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for rechnung_id, rechnung in rechnungen.items() %}
+                    {% if loop.index <= 10 %}
+                    <tr>
+                        <td>{{ rechnung.created_at[:10] }}</td>
+                        <td>{{ rechnung.empfaenger_ic }}</td>
+                        <td>{{ rechnung.aussteller_ic }}</td>
+                        <td><strong>{{ rechnung.total_price|currency }} €</strong></td>
+                        <td>
+                            <a href="{{ url_for('rechnung_detail', rechnung_id=rechnung_id) }}" 
+                               class="btn btn-sm btn-outline-primary">
+                                <i class="fas fa-eye"></i>
+                            </a>
+                            <a href="{{ url_for('rechnung_pdf', rechnung_id=rechnung_id) }}" 
+                               class="btn btn-sm btn-outline-success">
+                                <i class="fas fa-download"></i>
+                            </a>
+                        </td>
+                    </tr>
+                    {% endif %}
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+        {% else %}
+        <div class="text-center text-muted">
+            <i class="fas fa-inbox fa-3x mb-3"></i>
+            <p>Noch keine Rechnungen vorhanden</p>
+        </div>
+        {% endif %}
+    </div>
+</div>
+
+<script>
+function refreshPermissions() {
+    fetch('/refresh-permissions')
+        .then(response => response.json())
+        .then(data => {
+            if (data.success) {
+                alert('✅ Berechtigungen erfolgreich aktualisiert!');
+                location.reload();
+            } else {
+                alert('❌ Fehler: ' + data.message);
+            }
+        })
+        .catch(error => {
+            alert('❌ Netzwerkfehler beim Aktualisieren der Berechtigungen');
+        });
+}
+
+function exportData() {
+    alert('🚧 CSV-Export wird in einer zukünftigen Version implementiert');
+}
+
+function showSystemInfo() {
+    const info = `
+🖥️ Klinikum Hamburg System Info:
+
+📊 Statistiken:
+• Rechnungen: {{ stats.total_rechnungen }}
+• Gesamtumsatz: {{ stats.total_amount|currency }} €
+• Patienten: {{ stats.unique_patients }}
+• Ärzte: {{ stats.unique_doctors }}
+
+👤 Benutzer:
+• Name: {{ user.display_name or user.username }}
+• Discord ID: {{ user.id }}
+• Rollen: {{ user.roles|length }} Rollen
+• Beigetreten: {{ user.joined_at[:10] if user.joined_at else 'Unbekannt' }}
+
+🔐 Berechtigungen:
+• Administrator: ✅ Ja
+• Server-Mitglied: ✅ Ja
+    `;
+    alert(info);
+}
+</script>
+{% endblock %}

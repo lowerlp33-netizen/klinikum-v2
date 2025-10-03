@@ -1,0 +1,6 @@
+discord.py==2.3.2
+reportlab==4.0.4
+Pillow==10.0.0
+flask==2.3.3
+python-dotenv==1.0.0.0
+uuid

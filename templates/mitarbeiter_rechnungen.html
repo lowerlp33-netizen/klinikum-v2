@@ -1,0 +1,654 @@
+{% extends "base.html" %}
+
+{% block title %}Rechnungsverwaltung - Mitarbeiterbereich{% endblock %}
+
+{% block content %}
+<!-- Hero Section -->
+<div class="rechnungen-hero">
+    <div class="container">
+        <div class="row align-items-center">
+            <div class="col-lg-8 mx-auto text-center">
+                <div class="hero-content">
+                    <div class="hero-badge">
+                        <i class="fas fa-shield-alt"></i>
+                        Mitarbeiter-Tools
+                    </div>
+                    <h1 class="display-3 mb-4 fade-in-up">
+                        <i class="fas fa-file-invoice-dollar text-warning"></i>
+                        Rechnungsverwaltung
+                    </h1>
+                    <p class="lead mb-4 fade-in-up delay-1">
+                        Erweiterte Rechnungstools für Mitarbeiter - Erstellen, Bearbeiten, Verwalten
+                    </p>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Quick Actions -->
+<div class="quick-actions py-4">
+    <div class="container">
+        <div class="row g-3">
+            <div class="col-md-3">
+                <button class="btn btn-primary w-100">
+                    <i class="fas fa-plus"></i> Neue Rechnung
+                </button>
+            </div>
+            <div class="col-md-3">
+                <button class="btn btn-success w-100" onclick="refreshRechnungen()">
+                    <i class="fas fa-sync"></i> Aktualisieren
+                </button>
+            </div>
+            <div class="col-md-3">
+                <select class="form-select" id="statusFilter" onchange="filterRechnungen()">
+                    <option value="">Alle Status</option>
+                    <option value="offen">Offen</option>
+                    <option value="bezahlt">Bezahlt</option>
+                    <option value="überfällig">Überfällig</option>
+                </select>
+            </div>
+            <div class="col-md-3">
+                <input type="text" class="form-control" id="searchInput" placeholder="Suchen..." onkeyup="searchRechnungen()">
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Rechnungen Table -->
+<div class="rechnungen-section py-5">
+    <div class="container">
+        <div class="card shadow-lg border-0">
+            <div class="card-header bg-gradient-primary text-white">
+                <h4 class="mb-0">
+                    <i class="fas fa-list"></i> Alle Rechnungen
+                    <span class="badge bg-light text-dark ms-2" id="rechnungCount">{{ rechnungen|length }}</span>
+                </h4>
+            </div>
+            <div class="card-body p-0">
+                <div class="table-responsive">
+                    <table class="table table-hover mb-0" id="rechnungenTable">
+                        <thead class="table-dark">
+                            <tr>
+                                <th>Rechnungs-Nr.</th>
+                                <th>Patient</th>
+                                <th>Betrag</th>
+                                <th>Datum</th>
+                                <th>Status</th>
+                                <th>Aktionen</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% if rechnungen|length > 0 %}
+                                {% for rechnung in rechnungen %}
+                                <tr data-rechnung-id="{{ rechnung.id }}" class="rechnung-row">
+                                    <td>
+                                        <strong class="text-primary">#{{ rechnung.rechnungsnummer }}</strong>
+                                    </td>
+                                    <td>
+                                        <div class="patient-info">
+                                            <strong>{{ rechnung.patient_name }}</strong><br>
+                                            <small class="text-muted">{{ rechnung.patient_adresse }}</small>
+                                        </div>
+                                    </td>
+                                    <td>
+                                        <span class="fw-bold text-success">{{ rechnung.gesamtbetrag|currency }}</span>
+                                    </td>
+                                    <td>
+                                        <span class="text-muted">{{ rechnung.rechnungsdatum }}</span>
+                                    </td>
+                                    <td>
+                                        <span class="badge status-badge status-{{ rechnung.status }}">
+                                            {{ rechnung.status|title }}
+                                        </span>
+                                    </td>
+                                    <td>
+                                        <div class="btn-group" role="group">
+                                            <button class="btn btn-sm btn-outline-primary" onclick="editRechnung('{{ rechnung.id }}')" title="Bearbeiten">
+                                                <i class="fas fa-edit"></i>
+                                            </button>
+                                            <button class="btn btn-sm btn-outline-success" onclick="markAsPaid('{{ rechnung.id }}')" title="Als bezahlt markieren">
+                                                <i class="fas fa-check"></i>
+                                            </button>
+                                            <button class="btn btn-sm btn-outline-warning" onclick="sendReminder('{{ rechnung.id }}')" title="Zahlungserinnerung">
+                                                <i class="fas fa-bell"></i>
+                                            </button>
+                                            <button class="btn btn-sm btn-outline-info" onclick="viewRechnung('{{ rechnung.id }}')" title="Anzeigen">
+                                                <i class="fas fa-eye"></i>
+                                            </button>
+                                            {% if user.is_admin %}
+                                            <button class="btn btn-sm btn-outline-danger" onclick="deleteRechnung('{{ rechnung.id }}', '{{ rechnung.rechnungsnummer }}')" title="Löschen">
+                                                <i class="fas fa-trash"></i>
+                                            </button>
+                                            {% endif %}
+                                        </div>
+                                    </td>
+                                </tr>
+                                {% endfor %}
+                            {% else %}
+                                <tr>
+                                    <td colspan="6" class="text-center text-muted py-4">
+                                        <i class="fas fa-inbox fa-2x mb-2"></i><br>
+                                        Keine Rechnungen vorhanden
+                                    </td>
+                                </tr>
+                            {% endif %}
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Create/Edit Modal -->
+<div class="modal fade" id="rechnungModal" tabindex="-1">
+    <div class="modal-dialog modal-lg">
+        <div class="modal-content">
+            <div class="modal-header bg-primary text-white">
+                <h5 class="modal-title" id="modalTitle">
+                    <i class="fas fa-file-invoice"></i> Neue Rechnung erstellen
+                </h5>
+                <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+            </div>
+            <div class="modal-body">
+                <form id="rechnungForm">
+                    <input type="hidden" id="rechnungId" name="rechnung_id">
+                    
+                    <!-- Patient Information -->
+                    <div class="row mb-4">
+                        <div class="col-12">
+                            <h6 class="text-primary">
+                                <i class="fas fa-user"></i> Patienteninformationen
+                            </h6>
+                            <hr>
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label">Patientenname *</label>
+                            <input type="text" class="form-control" id="patientName" name="patient_name" required>
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label">Geburtsdatum</label>
+                            <input type="date" class="form-control" id="patientGeburt" name="patient_geburt">
+                        </div>
+                        <div class="col-12 mt-3">
+                            <label class="form-label">Adresse</label>
+                            <textarea class="form-control" id="patientAdresse" name="patient_adresse" rows="2"></textarea>
+                        </div>
+                    </div>
+
+                    <!-- Rechnungsdetails -->
+                    <div class="row mb-4">
+                        <div class="col-12">
+                            <h6 class="text-primary">
+                                <i class="fas fa-file-invoice-dollar"></i> Rechnungsdetails
+                            </h6>
+                            <hr>
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label">Behandlungsdatum *</label>
+                            <input type="date" class="form-control" id="behandlungsdatum" name="behandlungsdatum" required>
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label">Behandlungsart</label>
+                            <select class="form-select" id="behandlungsart" name="behandlungsart">
+                                <option value="Allgemeine Untersuchung">Allgemeine Untersuchung</option>
+                                <option value="Spezialbehandlung">Spezialbehandlung</option>
+                                <option value="Operation">Operation</option>
+                                <option value="Nachbehandlung">Nachbehandlung</option>
+                                <option value="Sonstiges">Sonstiges</option>
+                            </select>
+                        </div>
+                    </div>
+
+                    <!-- Leistungen -->
+                    <div class="mb-4">
+                        <h6 class="text-primary">
+                            <i class="fas fa-list"></i> Leistungen
+                        </h6>
+                        <hr>
+                        <div id="leistungenContainer">
+                            <div class="leistung-item mb-3">
+                                <div class="row">
+                                    <div class="col-md-6">
+                                        <input type="text" class="form-control" placeholder="Leistungsbeschreibung" name="leistung_beschreibung[]">
+                                    </div>
+                                    <div class="col-md-2">
+                                        <input type="number" class="form-control" placeholder="Menge" name="leistung_menge[]" value="1" min="1">
+                                    </div>
+                                    <div class="col-md-3">
+                                        <input type="number" class="form-control" placeholder="Preis €" name="leistung_preis[]" step="0.01" min="0">
+                                    </div>
+                                    <div class="col-md-1">
+                                        <button type="button" class="btn btn-outline-danger btn-sm" onclick="removeLeistung(this)">
+                                            <i class="fas fa-trash"></i>
+                                        </button>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                        <button type="button" class="btn btn-outline-primary btn-sm" onclick="addLeistung()">
+                            <i class="fas fa-plus"></i> Leistung hinzufügen
+                        </button>
+                    </div>
+
+                    <!-- Gesamtbetrag -->
+                    <div class="row">
+                        <div class="col-md-6 ms-auto">
+                            <div class="card bg-light">
+                                <div class="card-body">
+                                    <h6 class="text-primary mb-3">Gesamtbetrag</h6>
+                                    <div class="d-flex justify-content-between">
+                                        <span>Nettobetrag:</span>
+                                        <span id="nettobetrag">0,00 €</span>
+                                    </div>
+                                    <div class="d-flex justify-content-between">
+                                        <span>MwSt (19%):</span>
+                                        <span id="mwst">0,00 €</span>
+                                    </div>
+                                    <hr>
+                                    <div class="d-flex justify-content-between fw-bold">
+                                        <span>Gesamtbetrag:</span>
+                                        <span id="gesamtbetrag">0,00 €</span>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </form>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Abbrechen</button>
+                <button type="button" class="btn btn-primary" onclick="saveRechnung()">
+                    <i class="fas fa-save"></i> Speichern
+                </button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Confirmation Modals -->
+<div class="modal fade" id="confirmModal" tabindex="-1">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title" id="confirmTitle">Bestätigung</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+            </div>
+            <div class="modal-body" id="confirmMessage">
+                Sind Sie sicher?
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Abbrechen</button>
+                <button type="button" class="btn btn-primary" id="confirmAction">Bestätigen</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Custom Styles -->
+<style>
+/* Hero Section */
+.rechnungen-hero {
+    background: linear-gradient(135deg, #1a365d 0%, #2d3748 50%, #1a202c 100%);
+    padding: 80px 0 60px;
+    color: white;
+}
+
+.hero-badge {
+    background: #feca57;
+    color: #2d3436;
+    padding: 0.5rem 1.5rem;
+    border-radius: 50px;
+    font-size: 0.9rem;
+    font-weight: 700;
+    margin-bottom: 2rem;
+    display: inline-block;
+}
+
+/* Quick Actions */
+.quick-actions {
+    background: #f8f9fa;
+    border-bottom: 1px solid #dee2e6;
+}
+
+/* Status Badges */
+.status-badge {
+    font-size: 0.75rem;
+    font-weight: 600;
+    padding: 0.4rem 0.8rem;
+}
+
+.status-offen {
+    background: linear-gradient(135deg, #fd79a8, #e84393);
+    color: white;
+}
+
+.status-bezahlt {
+    background: linear-gradient(135deg, #00b894, #00cec9);
+    color: white;
+}
+
+.status-überfällig {
+    background: linear-gradient(135deg, #e17055, #d63031);
+    color: white;
+}
+
+/* Table Styling */
+.table-responsive {
+    border-radius: 0 0 0.5rem 0.5rem;
+}
+
+.rechnung-row:hover {
+    background-color: rgba(254, 202, 87, 0.1);
+    transform: scale(1.01);
+    transition: all 0.2s ease;
+}
+
+.patient-info strong {
+    color: #2d3436;
+}
+
+/* Modal Styling */
+.modal-content {
+    border: none;
+    box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+}
+
+.leistung-item {
+    background: #f8f9fa;
+    padding: 1rem;
+    border-radius: 0.5rem;
+    border-left: 4px solid #0984e3;
+}
+
+/* Animations */
+.fade-in-up {
+    opacity: 0;
+    transform: translateY(30px);
+    animation: fadeInUp 1s ease forwards;
+}
+
+.delay-1 { animation-delay: 0.2s; }
+
+@keyframes fadeInUp {
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+/* Responsive */
+@media (max-width: 768px) {
+    .rechnungen-hero {
+        padding: 60px 0 40px;
+    }
+    
+    .btn-group {
+        flex-direction: column;
+    }
+    
+    .btn-group .btn {
+        margin-bottom: 0.25rem;
+    }
+}
+</style>
+
+<!-- JavaScript -->
+<script>
+let currentRechnungId = null;
+
+// Modal Functions
+function openCreateModal() {
+    document.getElementById('modalTitle').innerHTML = '<i class="fas fa-file-invoice"></i> Neue Rechnung erstellen';
+    document.getElementById('rechnungForm').reset();
+    document.getElementById('rechnungId').value = '';
+    currentRechnungId = null;
+    calculateTotal();
+    new bootstrap.Modal(document.getElementById('rechnungModal')).show();
+}
+
+function editRechnung(rechnungId) {
+    currentRechnungId = rechnungId;
+    document.getElementById('modalTitle').innerHTML = '<i class="fas fa-edit"></i> Rechnung bearbeiten';
+    
+    // Lade Rechnungsdaten
+    fetch(`/api/rechnung/${rechnungId}`)
+        .then(response => response.json())
+        .then(data => {
+            if (data.success) {
+                fillFormWithData(data.rechnung);
+                new bootstrap.Modal(document.getElementById('rechnungModal')).show();
+            }
+        });
+}
+
+function fillFormWithData(rechnung) {
+    document.getElementById('rechnungId').value = rechnung.id;
+    document.getElementById('patientName').value = rechnung.patient_name;
+    document.getElementById('patientGeburt').value = rechnung.patient_geburt;
+    document.getElementById('patientAdresse').value = rechnung.patient_adresse;
+    document.getElementById('behandlungsdatum').value = rechnung.behandlungsdatum;
+    document.getElementById('behandlungsart').value = rechnung.behandlungsart;
+    
+    // Leistungen laden
+    const container = document.getElementById('leistungenContainer');
+    container.innerHTML = '';
+    rechnung.leistungen.forEach(leistung => {
+        addLeistung(leistung);
+    });
+    
+    calculateTotal();
+}
+
+// Leistungen Management
+function addLeistung(data = null) {
+    const container = document.getElementById('leistungenContainer');
+    const div = document.createElement('div');
+    div.className = 'leistung-item mb-3';
+    div.innerHTML = `
+        <div class="row">
+            <div class="col-md-6">
+                <input type="text" class="form-control" placeholder="Leistungsbeschreibung" 
+                       name="leistung_beschreibung[]" value="${data ? data.beschreibung : ''}" onchange="calculateTotal()">
+            </div>
+            <div class="col-md-2">
+                <input type="number" class="form-control" placeholder="Menge" 
+                       name="leistung_menge[]" value="${data ? data.menge : 1}" min="1" onchange="calculateTotal()">
+            </div>
+            <div class="col-md-3">
+                <input type="number" class="form-control" placeholder="Preis €" 
+                       name="leistung_preis[]" step="0.01" min="0" value="${data ? data.preis : ''}" onchange="calculateTotal()">
+            </div>
+            <div class="col-md-1">
+                <button type="button" class="btn btn-outline-danger btn-sm" onclick="removeLeistung(this)">
+                    <i class="fas fa-trash"></i>
+                </button>
+            </div>
+        </div>
+    `;
+    container.appendChild(div);
+    calculateTotal();
+}
+
+function removeLeistung(button) {
+    button.closest('.leistung-item').remove();
+    calculateTotal();
+}
+
+function calculateTotal() {
+    const preisInputs = document.querySelectorAll('input[name="leistung_preis[]"]');
+    const mengeInputs = document.querySelectorAll('input[name="leistung_menge[]"]');
+    
+    let netto = 0;
+    preisInputs.forEach((preis, index) => {
+        const preisWert = parseFloat(preis.value) || 0;
+        const mengeWert = parseInt(mengeInputs[index].value) || 1;
+        netto += preisWert * mengeWert;
+    });
+    
+    const mwst = netto * 0.19;
+    const gesamt = netto + mwst;
+    
+    document.getElementById('nettobetrag').textContent = netto.toFixed(2) + ' €';
+    document.getElementById('mwst').textContent = mwst.toFixed(2) + ' €';
+    document.getElementById('gesamtbetrag').textContent = gesamt.toFixed(2) + ' €';
+}
+
+// CRUD Operations
+function saveRechnung() {
+    const formData = new FormData(document.getElementById('rechnungForm'));
+    const url = currentRechnungId ? `/api/rechnung/${currentRechnungId}` : '/api/rechnung/create';
+    const method = currentRechnungId ? 'PUT' : 'POST';
+    
+    fetch(url, {
+        method: method,
+        body: formData
+    })
+    .then(response => response.json())
+    .then(data => {
+        if (data.success) {
+            bootstrap.Modal.getInstance(document.getElementById('rechnungModal')).hide();
+            showToast('Rechnung erfolgreich gespeichert!', 'success');
+            refreshRechnungen();
+        } else {
+            showToast('Fehler beim Speichern: ' + data.message, 'error');
+        }
+    });
+}
+
+function markAsPaid(rechnungId) {
+    showConfirmModal(
+        'Als bezahlt markieren',
+        'Möchten Sie diese Rechnung als bezahlt markieren?',
+        () => {
+            fetch(`/api/rechnung/${rechnungId}/mark-paid`, { method: 'POST' })
+                .then(response => response.json())
+                .then(data => {
+                    if (data.success) {
+                        showToast('Rechnung als bezahlt markiert!', 'success');
+                        refreshRechnungen();
+                    }
+                });
+        }
+    );
+}
+
+function sendReminder(rechnungId) {
+    showConfirmModal(
+        'Zahlungserinnerung senden',
+        'Möchten Sie eine Zahlungserinnerung für diese Rechnung senden?',
+        () => {
+            fetch(`/api/rechnung/${rechnungId}/send-reminder`, { method: 'POST' })
+                .then(response => response.json())
+                .then(data => {
+                    if (data.success) {
+                        showToast('Zahlungserinnerung gesendet!', 'success');
+                    }
+                });
+        }
+    );
+}
+
+function viewRechnung(rechnungId) {
+    window.open(`/rechnung/${rechnungId}`, '_blank');
+}
+
+// Utility Functions
+function refreshRechnungen() {
+    location.reload();
+}
+
+function filterRechnungen() {
+    const filter = document.getElementById('statusFilter').value;
+    const rows = document.querySelectorAll('.rechnung-row');
+    
+    rows.forEach(row => {
+        const status = row.querySelector('.status-badge').textContent.toLowerCase().trim();
+        if (!filter || status.includes(filter)) {
+            row.style.display = '';
+        } else {
+            row.style.display = 'none';
+        }
+    });
+}
+
+function searchRechnungen() {
+    const search = document.getElementById('searchInput').value.toLowerCase();
+    const rows = document.querySelectorAll('.rechnung-row');
+    
+    rows.forEach(row => {
+        const text = row.textContent.toLowerCase();
+        if (text.includes(search)) {
+            row.style.display = '';
+        } else {
+            row.style.display = 'none';
+        }
+    });
+}
+
+function showConfirmModal(title, message, callback) {
+    document.getElementById('confirmTitle').textContent = title;
+    document.getElementById('confirmMessage').textContent = message;
+    document.getElementById('confirmAction').onclick = () => {
+        callback();
+        bootstrap.Modal.getInstance(document.getElementById('confirmModal')).hide();
+    };
+    new bootstrap.Modal(document.getElementById('confirmModal')).show();
+}
+
+function deleteRechnung(rechnungId, rechnungsnummer) {
+    showConfirmModal(
+        'Rechnung löschen',
+        `Möchten Sie die Rechnung ${rechnungsnummer} wirklich löschen? Diese Aktion kann nicht rückgängig gemacht werden. Die Discord-Nachricht wird ebenfalls gelöscht.`,
+        () => {
+            fetch(`/api/rechnung/${rechnungId}/delete`, {
+                method: 'DELETE',
+                headers: {
+                    'Content-Type': 'application/json'
+                }
+            })
+            .then(response => response.json())
+            .then(data => {
+                if (data.success) {
+                    showToast(data.message, 'success');
+                    // Entferne die Zeile aus der Tabelle
+                    const row = document.querySelector(`tr[data-rechnung-id="${rechnungId}"]`);
+                    if (row) {
+                        row.remove();
+                    }
+                    // Aktualisiere die Seitenzahl
+                    setTimeout(() => {
+                        location.reload();
+                    }, 1500);
+                } else {
+                    showToast(data.message, 'error');
+                }
+            })
+            .catch(error => {
+                console.error('Fehler:', error);
+                showToast('Fehler beim Löschen der Rechnung', 'error');
+            });
+        }
+    );
+}
+
+function showToast(message, type) {
+    // Toast implementation
+    const toast = document.createElement('div');
+    toast.className = `alert alert-${type === 'success' ? 'success' : 'danger'} position-fixed`;
+    toast.style.cssText = 'top: 20px; right: 20px; z-index: 9999;';
+    toast.textContent = message;
+    document.body.appendChild(toast);
+    
+    setTimeout(() => {
+        toast.remove();
+    }, 3000);
+}
+
+// Initialize
+document.addEventListener('DOMContentLoaded', function() {
+    calculateTotal();
+});
+</script>
+{% endblock %}

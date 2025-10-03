@@ -1,0 +1,229 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{{ email.subject }} - Klinikum Hamburg</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.1.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+<body>
+    <!-- Navigation wie auf der Website -->
+    <nav class="navbar navbar-expand-lg navbar-light fixed-top">
+        <div class="container">
+            <a class="navbar-brand d-flex align-items-center" href="{{ url_for('index') }}">
+                <img src="{{ url_for('static', filename='images/logo.svg') }}" alt="Klinikum Hamburg" height="40" class="me-2">
+                <span class="fw-bold">Klinikum Hamburg</span>
+            </a>
+            <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav">
+                <span class="navbar-toggler-icon"></span>
+            </button>
+            <div class="collapse navbar-collapse" id="navbarNav">
+                <ul class="navbar-nav ms-auto">
+                    <li class="nav-item">
+                        <a class="nav-link" href="{{ url_for('index') }}"><i class="fas fa-home me-1"></i>Startseite</a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="{{ url_for('team') }}"><i class="fas fa-users me-1"></i>Team</a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link active" href="#"><i class="fas fa-envelope me-1"></i>E-Mail Ansicht</a>
+                    </li>
+                </ul>
+            </div>
+        </div>
+    </nav>
+
+    <!-- E-Mail Content -->
+    <div class="container mt-5">
+        <div class="row justify-content-center">
+            <div class="col-lg-8">
+                <!-- E-Mail Header Card -->
+                <div class="card shadow-lg border-0 mb-4" style="border-radius: 15px; overflow: hidden;">
+                    <div class="card-header text-center py-4" style="background: var(--gradient-primary); color: var(--klinikum-black);">
+                        <div class="mb-3">
+                            <img src="{{ url_for('static', filename='images/logo.svg') }}" alt="Klinikum Hamburg" style="height: 60px; background: white; padding: 10px; border-radius: 8px; box-shadow: var(--shadow-md);">
+                        </div>
+                        <h1 class="h3 mb-2 fw-bold">{{ email.subject }}</h1>
+                        <p class="mb-0 fw-medium">Klinikum Hamburg E-Mail System</p>
+                    </div>
+                    
+                    <!-- E-Mail Meta Informationen -->
+                    <div class="card-body" style="background: var(--klinikum-light);">
+                        <div class="row g-3">
+                            <div class="col-md-6">
+                                <div class="d-flex align-items-center">
+                                    <div class="icon-circle me-3" style="background: var(--gradient-primary); color: var(--klinikum-black); width: 40px; height: 40px; border-radius: 50%; display: flex; align-items: center; justify-content: center;">
+                                        <i class="fas fa-user"></i>
+                                    </div>
+                                    <div>
+                                        <small class="text-muted fw-medium">Empfänger</small>
+                                        <div class="fw-bold">{{ email.to_email }}</div>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="col-md-6">
+                                <div class="d-flex align-items-center">
+                                    <div class="icon-circle me-3" style="background: var(--gradient-primary); color: var(--klinikum-black); width: 40px; height: 40px; border-radius: 50%; display: flex; align-items: center; justify-content: center;">
+                                        <i class="fas fa-clock"></i>
+                                    </div>
+                                    <div>
+                                        <small class="text-muted fw-medium">Gesendet am</small>
+                                        <div class="fw-bold">{{ email.timestamp }}</div>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="col-md-6">
+                                <div class="d-flex align-items-center">
+                                    <div class="icon-circle me-3" style="background: var(--gradient-primary); color: var(--klinikum-black); width: 40px; height: 40px; border-radius: 50%; display: flex; align-items: center; justify-content: center;">
+                                        <i class="fas fa-user-tie"></i>
+                                    </div>
+                                    <div>
+                                        <small class="text-muted fw-medium">Beantwortet von</small>
+                                        <div class="fw-bold">{{ email.sender_name }}</div>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="col-md-6">
+                                <div class="d-flex align-items-center">
+                                    <div class="icon-circle me-3" style="background: var(--gradient-primary); color: var(--klinikum-black); width: 40px; height: 40px; border-radius: 50%; display: flex; align-items: center; justify-content: center;">
+                                        <i class="fas fa-globe"></i>
+                                    </div>
+                                    <div>
+                                        <small class="text-muted fw-medium">Online-Ansicht</small>
+                                        <div class="fw-bold">Verfügbar</div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- E-Mail Inhalt Card -->
+                <div class="card shadow-lg border-0 mb-4" style="border-radius: 15px;">
+                    <div class="card-header" style="background: var(--gradient-primary); color: var(--klinikum-black);">
+                        <h5 class="mb-0 fw-bold"><i class="fas fa-reply me-2"></i>Antwort auf Ihre Anfrage</h5>
+                    </div>
+                    <div class="card-body p-4" style="background: var(--klinikum-white);">
+                        <p class="lead mb-4" style="color: var(--klinikum-dark);">Sehr geehrte Damen und Herren,</p>
+                        
+                        <p style="color: var(--klinikum-dark);">vielen Dank für Ihre Nachricht. Gerne antworten wir Ihnen wie folgt:</p>
+                        
+                        <!-- Nachricht Box -->
+                        <div class="message-content p-4 my-4" style="background: var(--gradient-bg); border: 2px solid var(--klinikum-primary); border-left: 6px solid var(--klinikum-primary); border-radius: 8px; box-shadow: var(--shadow-md);">
+                            <div style="color: var(--klinikum-dark); line-height: 1.7; font-size: 16px;">
+                                {{ email.message|safe }}
+                            </div>
+                        </div>
+                        
+                        <p style="color: var(--klinikum-dark);">Bei weiteren Fragen stehen wir Ihnen gerne zur Verfügung.</p>
+                        
+                        <!-- Signatur -->
+                        <div class="signature-section mt-4 pt-4" style="border-top: 3px solid var(--klinikum-primary);">
+                            <div class="signature-card p-4" style="background: var(--gradient-primary); color: var(--klinikum-black); border-radius: 8px; box-shadow: var(--shadow-md);">
+                                <div class="row align-items-center">
+                                    <div class="col-md-8">
+                                        <h6 class="mb-2 fw-bold">Mit freundlichen Grüßen</h6>
+                                        <p class="mb-1 fw-bold">{{ email.sender_name }}</p>
+                                        <p class="mb-0 fw-medium">Klinikum Hamburg</p>
+                                    </div>
+                                    <div class="col-md-4 text-md-end">
+                                        <small class="fw-medium">{{ email.timestamp }}</small>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Aktionen -->
+                <div class="text-center mb-5">
+                    <button class="btn btn-lg me-3" style="background: var(--gradient-primary); color: var(--klinikum-black); border: none; border-radius: 8px; box-shadow: var(--shadow-md);" onclick="window.print()">
+                        <i class="fas fa-print me-2"></i>Drucken
+                    </button>
+                    <a href="{{ url_for('index') }}" class="btn btn-outline-secondary btn-lg" style="border-radius: 8px;">
+                        <i class="fas fa-home me-2"></i>Zur Startseite
+                    </a>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Footer wie auf der Website -->
+    <footer class="mt-5" style="background: var(--gradient-dark); color: var(--klinikum-white);">
+        <div class="container py-5">
+            <div class="row">
+                <div class="col-lg-4 mb-4">
+                    <div class="d-flex align-items-center mb-3">
+                        <img src="{{ url_for('static', filename='images/logo.svg') }}" alt="Klinikum Hamburg" height="40" class="me-2">
+                        <h5 class="mb-0 fw-bold" style="color: var(--klinikum-primary);">Klinikum Hamburg</h5>
+                    </div>
+                    <p class="mb-3">Städtisches Krankenhaus für exzellente medizinische Versorgung in Hamburg.</p>
+                    <div>
+                        <strong style="color: var(--klinikum-primary);">Adresse:</strong><br>
+                        Groß-Sand 1<br>
+                        20095 Hamburg
+                    </div>
+                </div>
+                
+                <div class="col-lg-4 mb-4">
+                    <h6 class="fw-bold mb-3" style="color: var(--klinikum-primary);">Standort</h6>
+                    <div class="mb-2">
+                        <i class="fas fa-map-marker-alt me-2" style="color: var(--klinikum-primary);"></i>
+                        <strong>Postleitzahl:</strong> 20095
+                    </div>
+                    <div class="mb-2">
+                        <i class="fas fa-city me-2" style="color: var(--klinikum-primary);"></i>
+                        <strong>Stadtteil:</strong> Hamburg-Altstadt
+                    </div>
+                    <div class="mb-2">
+                        <i class="fas fa-envelope me-2" style="color: var(--klinikum-primary);"></i>
+                        <strong>E-Mail:</strong> <a href="mailto:info@klinikum-hamburg.de" style="color: var(--klinikum-white); text-decoration: none;">info@klinikum-hamburg.de</a>
+                    </div>
+                </div>
+                
+                <div class="col-lg-4 mb-4">
+                    <h6 class="fw-bold mb-3" style="color: var(--klinikum-primary);">Notaufnahme</h6>
+                    <div class="mb-2">
+                        <i class="fas fa-clock me-2" style="color: var(--klinikum-primary);"></i>
+                        <strong>24 Stunden geöffnet</strong>
+                    </div>
+                    <div class="mb-2">
+                        <i class="fas fa-phone-alt me-2" style="color: var(--klinikum-primary);"></i>
+                        <strong>Notfall:</strong> 112
+                    </div>
+                    <div class="alert mt-3" style="background: rgba(254, 202, 27, 0.1); border: 1px solid var(--klinikum-primary); color: var(--klinikum-primary);">
+                        <i class="fas fa-info-circle me-2"></i>
+                        <small>Diese E-Mail wurde automatisch generiert.</small>
+                    </div>
+                </div>
+            </div>
+            
+            <hr style="border-color: var(--klinikum-primary); opacity: 0.3;">
+            
+            <div class="row align-items-center">
+                <div class="col-md-6">
+                    <p class="mb-0">&copy; 2025 Klinikum Hamburg. Alle Rechte vorbehalten.</p>
+                </div>
+                <div class="col-md-6 text-md-end">
+                    <small style="color: var(--klinikum-primary);">Online verfügbar unter: {{ request.url }}</small>
+                </div>
+            </div>
+        </div>
+    </footer>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.1.3/dist/js/bootstrap.bundle.min.js"></script>
+    
+    <style>
+        @media print {
+            .navbar, footer, .btn {
+                display: none !important;
+            }
+            body {
+                padding-top: 0 !important;
+            }
+        }
+    </style>
+</body>
+</html>

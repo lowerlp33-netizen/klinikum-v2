@@ -1,0 +1,127 @@
+{% extends "base.html" %}
+
+{% block title %}Startseite - Städtisches Klinikum Hamburg{% endblock %}
+
+{% block content %}
+<div class="hero-section text-center py-5 mb-5">
+    <div class="container">
+        <div class="mb-4">
+            <img src="{{ url_for('static', filename='images/logo.svg') }}" alt="Klinikum Logo" style="width: 80px; height: 80px;" class="mb-3">
+        </div>
+        <h1 class="display-4 mb-4">
+            Städtisches Klinikum Hamburg
+        </h1>
+        <p class="lead mb-3">Exzellenz in der Medizin seit 2024</p>
+    </div>
+</div>
+
+<div class="row">
+    <div class="col-md-6 mb-4">
+        <div class="card h-100 shadow-sm">
+            <div class="card-body text-center">
+                <div class="mb-3">
+                    <img src="{{ url_for('static', filename='images/logo.svg') }}" alt="Klinikum Logo" style="width: 50px; height: 50px;" class="mb-2">
+                </div>
+                <i class="fas fa-file-invoice fa-3x text-primary mb-3"></i>
+                <h5 class="card-title">Rechnungen verwalten</h5>
+                <p class="card-text">
+                    Alle Rechnungen des Klinikums werden hier zentral verwaltet und können 
+                    eingesehen und heruntergeladen werden.
+                </p>
+                {% if is_logged_in %}
+                    <a href="/rechnungen" class="btn btn-success">
+                        <i class="fas fa-file-invoice"></i> Zu den Rechnungen
+                    </a>
+                    <small class="d-block mt-2 text-muted">
+                        Eingeloggt als: {{ user.username }}
+                    </small>
+                {% else %}
+                    <a href="/login" class="btn btn-primary">
+                        <i class="fab fa-discord"></i> Mit Discord anmelden
+                    </a>
+                    <small class="d-block mt-2 text-muted">
+                        Login erforderlich für Rechnungszugriff
+                    </small>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+    
+    <div class="col-md-6 mb-4">
+        <div class="card h-100 shadow-sm">
+            <div class="card-body text-center">
+                <div class="mb-3">
+                    <img src="{{ url_for('static', filename='images/logo.svg') }}" alt="Klinikum Logo" style="width: 50px; height: 50px;" class="mb-2">
+                </div>
+                <i class="fas fa-users fa-3x text-primary mb-3"></i>
+                <h5 class="card-title">Unser Team</h5>
+                <p class="card-text">
+                    Lernen Sie die erfahrene Führungsmannschaft und alle Mitarbeiter 
+                    des Städtischen Klinikums Hamburg kennen.
+                </p>
+                <a href="/team" class="btn btn-primary">
+                    <i class="fas fa-users"></i> Team kennenlernen
+                </a>
+                <small class="d-block mt-2 text-muted">
+                    Geschäftsführung, Leitung, Ärzte & Fachkräfte
+                </small>
+            </div>
+        </div>
+        
+        <div class="col-md-6 mb-4">
+            <div class="card h-100 shadow-sm border-0">
+                <div class="card-body text-center p-4">
+                    <div class="mb-3">
+                        <img src="{{ url_for('static', filename='images/logo.svg') }}" alt="Klinikum Logo" style="width: 50px; height: 50px;" class="mb-2">
+                    </div>
+                    <i class="fas fa-envelope fa-3x text-primary mb-3"></i>
+                    <h5 class="card-title">Kontakt</h5>
+                    <p class="card-text">
+                        Haben Sie Fragen oder benötigen Unterstützung? 
+                        Kontaktieren Sie uns über unser sicheres Kontaktformular.
+                    </p>
+                    <a href="/kontakt" class="btn btn-primary">
+                        <i class="fas fa-envelope"></i> Kontakt aufnehmen
+                    </a>
+                    <small class="d-block mt-2 text-muted">
+                        Schnelle Antwort • Sichere Übertragung
+                    </small>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="row mt-5">
+    <div class="col-12">
+        <div class="card border-warning">
+            <div class="card-header bg-warning text-dark">
+                <h5 class="mb-0">
+                    <i class="fas fa-info-circle"></i> 
+                    Wichtige Informationen
+                </h5>
+            </div>
+            <div class="card-body">
+                <div class="row">
+                    <div class="col-md-4">
+                        <h6><i class="fas fa-clock text-warning"></i> Zahlungsziel</h6>
+                        <p>Rechnungen sind innerhalb von 7 Tagen zu begleichen.</p>
+                    </div>
+                    <div class="col-md-4">
+                        <h6><i class="fas fa-coins text-warning"></i> Economy-Zahlung</h6>
+                        <p>Zahlung über Discord Economy-System<br>
+                        <a href="https://discord.com/channels/1129169956743946323/1298664537674747937" target="_blank" class="text-decoration-none">
+                            <i class="fab fa-discord"></i> Economy Channel
+                        </a></p>
+                    </div>
+                    <div class="col-md-4">
+                        <h6><i class="fas fa-graduation-cap text-warning"></i> Tutorial</h6>
+                        <p>Commands: <code>.with {betrag}</code><br><code>.pay {betrag} 1381946657167507457</code></p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+{% endblock %}

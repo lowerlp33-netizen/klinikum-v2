@@ -1,0 +1,55 @@
+# Umgebungsvariablen (WICHTIG!)
+.env
+
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
+.Python
+build/
+develop-eggs/
+dist/
+downloads/
+eggs/
+.eggs/
+lib/
+lib64/
+parts/
+sdist/
+var/
+wheels/
+*.egg-info/
+.installed.cfg
+*.egg
+
+# Virtuelle Umgebungen
+venv/
+env/
+ENV/
+
+# IDE
+.vscode/
+.idea/
+*.swp
+*.swo
+
+# Logs
+*.log
+
+# Datenbanken
+*.db
+*.sqlite3
+
+# Temporäre Dateien
+*.tmp
+*.temp
+
+# System Dateien
+.DS_Store
+Thumbs.db
+
+# Klinikum spezifisch
+data/
+static/pdfs/
+*.pdf

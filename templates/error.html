@@ -1,0 +1,44 @@
+{% extends "base.html" %}
+
+{% block title %}Fehler - Städtisches Klinikum Hamburg{% endblock %}
+
+{% block content %}
+<div class="container mt-5">
+    <div class="row justify-content-center">
+        <div class="col-md-8">
+            <div class="card border-danger">
+                <div class="card-header bg-danger text-white">
+                    <h4 class="mb-0">
+                        <i class="fas fa-exclamation-triangle"></i>
+                        Zugriff verweigert
+                    </h4>
+                </div>
+                <div class="card-body text-center">
+                    <div class="mb-4">
+                        <i class="fas fa-ban fa-5x text-danger mb-3"></i>
+                        <h5>{{ message or "Sie haben keine Berechtigung für diese Seite." }}</h5>
+                    </div>
+                    
+                    <div class="alert alert-info">
+                        <h6><i class="fas fa-info-circle"></i> Hinweise:</h6>
+                        <ul class="list-unstyled mb-0">
+                            <li>• Sie müssen Mitglied des Klinikum-Discord-Servers sein</li>
+                            <li>• Nur Patienten können ihre eigenen Rechnungen einsehen</li>
+                            <li>• Administratoren haben Vollzugriff auf alle Rechnungen</li>
+                        </ul>
+                    </div>
+                    
+                    <div class="mt-4">
+                        <a href="{{ url_for('index') }}" class="btn btn-primary me-2">
+                            <i class="fas fa-home"></i> Zur Startseite
+                        </a>
+                        <a href="{{ url_for('discord_login') }}" class="btn btn-outline-primary">
+                            <i class="fab fa-discord"></i> Mit Discord anmelden
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

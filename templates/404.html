@@ -1,0 +1,207 @@
+{% extends "base.html" %}
+
+{% block title %}404 - Seite nicht gefunden - Städtisches Klinikum Hamburg{% endblock %}
+
+{% block content %}
+<div class="container-fluid vh-100 d-flex align-items-center justify-content-center">
+    <div class="row w-100">
+        <div class="col-lg-6 mx-auto text-center">
+            <!-- 404 Animation Container -->
+            <div class="error-animation mb-4">
+                <div class="error-number">
+                    <span class="four">4</span>
+                    <span class="zero">0</span>
+                    <span class="four">4</span>
+                </div>
+                <div class="stethoscope-animation">
+                    <i class="fas fa-stethoscope fa-4x text-primary pulse-animation"></i>
+                </div>
+            </div>
+
+            <!-- Error Message -->
+            <div class="error-content">
+                <h1 class="display-4 mb-3 text-primary">
+                    <i class="fas fa-hospital-symbol"></i>
+                    Diagnose: Seite nicht gefunden
+                </h1>
+                
+                <p class="lead mb-4 text-muted">
+                    Die angeforderte Seite konnte in unserem System nicht lokalisiert werden.
+                    Möglicherweise wurde sie verlegt oder ist temporär nicht verfügbar.
+                </p>
+
+                <!-- Medical-themed error explanation -->
+                <div class="card border-warning mb-4">
+                    <div class="card-header bg-warning text-dark">
+                        <h5 class="mb-0">
+                            <i class="fas fa-clipboard-list"></i> 
+                            Mögliche Ursachen
+                        </h5>
+                    </div>
+                    <div class="card-body">
+                        <div class="row text-start">
+                            <div class="col-md-6">
+                                <ul class="list-unstyled">
+                                    <li><i class="fas fa-link text-danger"></i> Fehlerhafte URL eingegeben</li>
+                                    <li><i class="fas fa-archive text-warning"></i> Seite wurde archiviert</li>
+                                    <li><i class="fas fa-tools text-info"></i> Wartungsarbeiten</li>
+                                </ul>
+                            </div>
+                            <div class="col-md-6">
+                                <ul class="list-unstyled">
+                                    <li><i class="fas fa-clock text-primary"></i> Temporärer Systemfehler</li>
+                                    <li><i class="fas fa-shield-alt text-success"></i> Zugriff nicht berechtigt</li>
+                                    <li><i class="fas fa-database text-secondary"></i> Daten nicht verfügbar</li>
+                                </ul>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Action Buttons -->
+                <div class="d-grid gap-2 d-md-flex justify-content-md-center mb-4">
+                    <a href="/" class="btn btn-primary btn-lg">
+                        <i class="fas fa-home"></i> Zur Startseite
+                    </a>
+                    <a href="/rechnungen" class="btn btn-success btn-lg">
+                        <i class="fas fa-file-invoice"></i> Rechnungen
+                    </a>
+                    <button onclick="history.back()" class="btn btn-outline-secondary btn-lg">
+                        <i class="fas fa-arrow-left"></i> Zurück
+                    </button>
+                </div>
+
+                <!-- Emergency Contact -->
+                <div class="alert alert-info">
+                    <h6><i class="fas fa-phone-alt"></i> Technischer Support</h6>
+                    <p class="mb-0">
+                        Bei anhaltenden Problemen wenden Sie sich an unsere IT-Abteilung:<br>
+                        <strong>E-Mail:</strong> it-support@klinikumhamburg.de<br>
+                        <strong>Öffnungszeiten:</strong> Mo-Fr 8:00-18:00
+                    </p>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Custom 404 Styles -->
+<style>
+.error-animation {
+    position: relative;
+    margin-bottom: 2rem;
+}
+
+.error-number {
+    font-size: 8rem;
+    font-weight: 900;
+    color: var(--klinikum-primary);
+    text-shadow: 0 4px 8px rgba(254, 202, 27, 0.3);
+    margin-bottom: 1rem;
+    display: block;
+}
+
+.error-number .four,
+.error-number .zero {
+    display: inline-block;
+    animation: bounce 2s infinite;
+}
+
+.error-number .four:first-child {
+    animation-delay: 0s;
+}
+
+.error-number .zero {
+    animation-delay: 0.3s;
+    color: var(--klinikum-danger);
+}
+
+.error-number .four:last-child {
+    animation-delay: 0.6s;
+}
+
+.stethoscope-animation {
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+    z-index: -1;
+}
+
+.pulse-animation {
+    animation: pulse 2s infinite;
+    opacity: 0.3;
+}
+
+@keyframes bounce {
+    0%, 20%, 50%, 80%, 100% {
+        transform: translateY(0);
+    }
+    40% {
+        transform: translateY(-20px);
+    }
+    60% {
+        transform: translateY(-10px);
+    }
+}
+
+@keyframes pulse {
+    0% {
+        transform: scale(1);
+        opacity: 0.3;
+    }
+    50% {
+        transform: scale(1.1);
+        opacity: 0.5;
+    }
+    100% {
+        transform: scale(1);
+        opacity: 0.3;
+    }
+}
+
+/* Responsive Design */
+@media (max-width: 768px) {
+    .error-number {
+        font-size: 5rem;
+    }
+    
+    .d-md-flex {
+        flex-direction: column !important;
+    }
+    
+    .btn-lg {
+        margin-bottom: 0.5rem;
+    }
+}
+
+/* Dark mode support */
+@media (prefers-color-scheme: dark) {
+    .error-number {
+        color: var(--klinikum-secondary);
+    }
+}
+</style>
+
+<!-- Optional: Auto-redirect after 30 seconds -->
+<script>
+// Uncomment to enable auto-redirect
+// setTimeout(function() {
+//     window.location.href = '/';
+// }, 30000);
+
+// Add some interactivity
+document.addEventListener('DOMContentLoaded', function() {
+    // Add click effect to 404 numbers
+    const numbers = document.querySelectorAll('.error-number span');
+    numbers.forEach(number => {
+        number.addEventListener('click', function() {
+            this.style.animation = 'none';
+            setTimeout(() => {
+                this.style.animation = 'bounce 2s infinite';
+            }, 100);
+        });
+    });
+});
+</script>
+{% endblock %}

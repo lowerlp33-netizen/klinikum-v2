@@ -1,0 +1,125 @@
+<!-- Economy Tutorial Modal -->
+<div class="modal fade" id="economyTutorialModal" tabindex="-1" aria-labelledby="economyTutorialModalLabel" aria-hidden="true">
+    <div class="modal-dialog modal-lg">
+        <div class="modal-content">
+            <div class="modal-header economy-tutorial">
+                <h5 class="modal-title" id="economyTutorialModalLabel">
+                    <i class="fas fa-coins"></i> Economy Zahlungs-Tutorial
+                </h5>
+                <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <div class="modal-body">
+                <div class="economy-tutorial">
+                    <h6><i class="fas fa-info-circle"></i> Schritt-für-Schritt Anleitung</h6>
+                    <p>Folgen Sie diesen einfachen Schritten, um Ihre Rechnung über das Economy-System zu bezahlen:</p>
+                    <div class="row">
+                        <div class="col-md-6">
+                            <div class="card mb-3">
+                                <div class="card-body">
+                                    <h6><span class="badge bg-primary me-2">1</span>Geld abheben</h6>
+                                    <div class="economy-command" onclick="copyToClipboard('.with {% if rechnung.gesamtbetrag %}{{ rechnung.gesamtbetrag|int }}{% elif rechnung.total_price %}{{ rechnung.total_price|int }}{% else %}0{% endif %}')">
+                                        .with {% if rechnung.gesamtbetrag %}{{ rechnung.gesamtbetrag|int }}{% elif rechnung.total_price %}{{ rechnung.total_price|int }}{% else %}0{% endif %}
+                                    </div>
+                                    <small class="text-muted">Hebt den Rechnungsbetrag von Ihrem Bankkonto ab</small>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="col-md-6">
+                            <div class="card mb-3">
+                                <div class="card-body">
+                                    <h6><span class="badge bg-success me-2">2</span>Zahlung senden</h6>
+                                    <div class="economy-command" onclick="copyToClipboard('.pay {% if rechnung.gesamtbetrag %}{{ rechnung.gesamtbetrag|int }}{% elif rechnung.total_price %}{{ rechnung.total_price|int }}{% else %}0{% endif %} 1381946657167507457')">
+                                        .pay {% if rechnung.gesamtbetrag %}{{ rechnung.gesamtbetrag|int }}{% elif rechnung.total_price %}{{ rechnung.total_price|int }}{% else %}0{% endif %} 1381946657167507457
+                                    </div>
+                                    <small class="text-muted">Sendet die Zahlung an das Klinikum</small>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="alert alert-info">
+                        <h6><i class="fas fa-lightbulb"></i> Bei zu wenig Geld</h6>
+                        <p class="mb-2">Falls Sie nicht genügend € haben:</p>
+                        <ul class="mb-0">
+                            <li><code>.work</code> - Arbeiten gehen für Geld</li>
+                            <li><code>.collect</code> - Tägliche Belohnung abholen</li>
+                            <li>Für eine Firma oder Fraktion arbeiten</li>
+                        </ul>
+                    </div>
+                    
+                    <div class="alert alert-warning">
+                        <h6><i class="fas fa-clock"></i> Wichtige Hinweise</h6>
+                        <ul class="mb-0">
+                            <li><strong>Zahlungsfrist:</strong> 7 Tage ab Rechnungsdatum</li>
+                            <li><strong>Betrag:</strong> 
+                                {% if rechnung.gesamtbetrag %}
+                                    {{ rechnung.gesamtbetrag|currency }}
+                                {% elif rechnung.total_price %}
+                                    {{ rechnung.total_price|currency }}
+                                {% else %}
+                                    0 €
+                                {% endif %}
+                            </li>
+                            <li><strong>Empfänger:</strong> Klinikum Hamburg (ID: 1381946657167507457)</li>
+                        </ul>
+                    </div>
+                    
+                    <div class="text-center">
+                        <a href="https://discord.com/channels/1129169956743946323/1298664537674747937" 
+                           class="btn btn-primary btn-lg" target="_blank">
+                            <i class="fab fa-discord"></i> Zum Economy Channel
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+function copyToClipboard(text) {
+    navigator.clipboard.writeText(text).then(function() {
+        // Zeige Erfolgs-Toast
+        showToast('✅ Command kopiert!', 'Der Command wurde in die Zwischenablage kopiert.');
+    }, function(err) {
+        console.error('Fehler beim Kopieren: ', err);
+        showToast('❌ Fehler', 'Command konnte nicht kopiert werden.');
+    });
+}
+
+function showToast(title, message) {
+    // Erstelle Toast-Element
+    const toastHtml = `
+        <div class="toast align-items-center text-white bg-success border-0" role="alert" aria-live="assertive" aria-atomic="true">
+            <div class="d-flex">
+                <div class="toast-body">
+                    <strong>${title}</strong><br>${message}
+                </div>
+                <button type="button" class="btn-close btn-close-white me-2 m-auto" data-bs-dismiss="toast" aria-label="Close"></button>
+            </div>
+        </div>
+    `;
+    
+    // Füge Toast zum Container hinzu
+    let toastContainer = document.getElementById('toast-container');
+    if (!toastContainer) {
+        toastContainer = document.createElement('div');
+        toastContainer.id = 'toast-container';
+        toastContainer.className = 'toast-container position-fixed top-0 end-0 p-3';
+        toastContainer.style.zIndex = '9999';
+        document.body.appendChild(toastContainer);
+    }
+    
+    toastContainer.insertAdjacentHTML('beforeend', toastHtml);
+    
+    // Zeige Toast
+    const toastElement = toastContainer.lastElementChild;
+    const toast = new bootstrap.Toast(toastElement);
+    toast.show();
+    
+    // Entferne Toast nach dem Ausblenden
+    toastElement.addEventListener('hidden.bs.toast', function() {
+        toastElement.remove();
+    });
+}
+</script>

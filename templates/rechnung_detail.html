@@ -1,0 +1,232 @@
+{% extends "base.html" %}
+
+{% block title %}Rechnung {{ rechnung.rechnungsnummer }} - Städtisches Klinikum Hamburg{% endblock %}
+
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <div>
+        <h2><i class="fas fa-file-invoice text-primary"></i> Rechnungsdetails</h2>
+        <p class="text-muted mb-0">Rechnungsnummer: <code>{{ rechnung.rechnungsnummer }}</code></p>
+    </div>
+    <div>
+        <a href="/rechnungen" class="btn btn-outline-secondary me-2">
+            <i class="fas fa-arrow-left"></i> Zurück
+        </a>
+        <a href="/rechnung/{{ rechnung.id }}/pdf" class="btn btn-primary">
+            <i class="fas fa-download"></i> PDF herunterladen
+        </a>
+    </div>
+</div>
+
+<div class="row">
+    <div class="col-md-8">
+        <div class="card shadow-sm mb-4">
+            <div class="card-header bg-primary text-dark">
+                <h5 class="mb-0"><i class="fas fa-info-circle"></i> Rechnungsinformationen</h5>
+            </div>
+            <div class="card-body">
+                <div class="row">
+                    <div class="col-md-6">
+                        <h6><i class="fas fa-user text-primary"></i> Patient/in</h6>
+                        <p class="fs-5 fw-bold">
+                            {% if rechnung.patient_name %}
+                                {{ rechnung.patient_name }}
+                            {% elif rechnung.empfaenger_ic %}
+                                {{ rechnung.empfaenger_ic }}
+                            {% else %}
+                                Unbekannt
+                            {% endif %}
+                        </p>
+                        
+                        <h6><i class="fas fa-user-md text-primary"></i> Behandelnde Fachkraft</h6>
+                        <p class="fs-5 fw-bold">
+                            {% if rechnung.erstellt_von %}
+                                {{ rechnung.erstellt_von }}
+                            {% elif rechnung.bot_data and rechnung.bot_data.aussteller_ic %}
+                                {{ rechnung.bot_data.aussteller_ic }}
+                            {% elif rechnung.aussteller_ic %}
+                                {{ rechnung.aussteller_ic }}
+                            {% else %}
+                                Unbekannt
+                            {% endif %}
+                        </p>
+                        
+                        <h6><i class="fas fa-building text-primary"></i> Abteilung</h6>
+                        <p>
+                            {% if rechnung.abteilung %}
+                                {{ rechnung.abteilung }}
+                            {% elif rechnung.bot_data and rechnung.bot_data.abteilung %}
+                                {{ rechnung.bot_data.abteilung }}
+                            {% else %}
+                                Allgemeine Medizin
+                            {% endif %}
+                        </p>
+                        
+                        <h6><i class="fas fa-shield-alt text-primary"></i> Versicherungsart</h6>
+                        <p>{{ rechnung.versicherungsart if rechnung.versicherungsart else 'Privatpatient' }}</p>
+                    </div>
+                    <div class="col-md-6">
+                        <h6><i class="fas fa-calendar text-primary"></i> Erstellt am</h6>
+                        <p>
+                            {% if rechnung.erstellt_am %}
+                                {{ rechnung.erstellt_am[:10] }} um {{ rechnung.erstellt_am[11:16] }} Uhr
+                            {% elif rechnung.created_at %}
+                                {{ rechnung.created_at[:10] }} um {{ rechnung.created_at[11:16] }} Uhr
+                            {% else %}
+                                {{ rechnung.rechnungsdatum or 'Unbekannt' }}
+                            {% endif %}
+                        </p>
+                        
+                        <h6><i class="fas fa-euro-sign text-primary"></i> Gesamtbetrag</h6>
+                        <p class="fs-4 fw-bold text-success">
+                            {% if rechnung.gesamtbetrag %}
+                                {{ rechnung.gesamtbetrag|currency }}
+                            {% elif rechnung.total_price %}
+                                {{ rechnung.total_price|currency }}
+                            {% else %}
+                                0,00 €
+                            {% endif %}
+                        </p>
+                        
+                        {% if rechnung.besonderheiten %}
+                        <h6><i class="fas fa-sticky-note text-primary"></i> Besonderheiten</h6>
+                        <p class="text-muted">{{ rechnung.besonderheiten }}</p>
+                        {% endif %}
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="card shadow-sm">
+            <div class="card-header bg-primary text-dark">
+                <h5 class="mb-0"><i class="fas fa-list text-primary"></i> Erbrachte Leistungen</h5>
+            </div>
+            <div class="card-body">
+                <div class="table-responsive">
+                    <table class="table table-hover">
+                        <thead class="table-dark">
+                            <tr>
+                                <th>Pos.</th>
+                                <th>Kategorie</th>
+                                <th>Leistung</th>
+                                <th class="text-end">Preis</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% set services_list = rechnung.services or (rechnung.bot_data.services if rechnung.bot_data else []) or rechnung.leistungen or [] %}
+                            {% if services_list %}
+                                {% for service in services_list %}
+                                <tr>
+                                    <td><span class="badge bg-secondary">{{ loop.index }}</span></td>
+                                    <td><small class="text-muted">{{ service.kategorie or service.beschreibung or 'Medizin' }}</small></td>
+                                    <td><strong>{{ service.leistung or service.beschreibung or 'Leistung' }}</strong></td>
+                                    <td class="text-end"><strong>{{ (service.preis or service.betrag or 0)|currency }}</strong></td>
+                                </tr>
+                                {% endfor %}
+                            {% else %}
+                                <tr>
+                                    <td colspan="4" class="text-center text-muted py-3">
+                                        <i class="fas fa-info-circle"></i> Keine Leistungen verfügbar
+                                    </td>
+                                </tr>
+                            {% endif %}
+                        </tbody>
+                        <tfoot class="table-warning">
+                            <tr>
+                                <td colspan="3" class="text-end"><strong>Gesamtsumme:</strong></td>
+                                <td class="text-end"><strong>
+                                    {% if rechnung.gesamtbetrag %}
+                                        {{ rechnung.gesamtbetrag|currency }}
+                                    {% elif rechnung.total_price %}
+                                        {{ rechnung.total_price|currency }}
+                                    {% else %}
+                                        0 €
+                                    {% endif %}
+                                </strong></td>
+                            </tr>
+                        </tfoot>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-md-4">
+        <div class="card shadow-sm mb-4">
+            <div class="card-header economy-tutorial">
+                <h6 class="mb-0 text-white">
+                    <i class="fas fa-coins"></i> Economy Zahlung
+                    <span class="tutorial-icon float-end" data-bs-toggle="modal" data-bs-target="#economyTutorialModal">
+                        ℹ️
+                    </span>
+                </h6>
+            </div>
+            <div class="card-body">
+                <div class="alert alert-info">
+                    <h6><i class="fas fa-info-circle"></i> Zahlungshinweis</h6>
+                    <p class="mb-0">Diese Rechnung muss über das <strong>Economy-System</strong> bezahlt werden.</p>
+                </div>
+                
+                <h6><i class="fas fa-coins text-warning"></i> Betrag:</h6>
+                <p class="fs-4 fw-bold text-primary mb-3">
+                    {% if rechnung.gesamtbetrag %}
+                        {{ rechnung.gesamtbetrag|currency }}
+                    {% elif rechnung.total_price %}
+                        {{ rechnung.total_price|currency }}
+                    {% else %}
+                        0,00 €
+                    {% endif %}
+                </p>
+                
+                <h6><i class="fas fa-user text-info"></i> Empfänger:</h6>
+                <p class="mb-3">Klinikum Hamburg<br><small class="text-muted">ID: 1381946657167507457</small></p>
+                
+                <h6><i class="fas fa-list text-success"></i> Zahlungsschritte:</h6>
+                <ol class="mb-3">
+                    <li><code>.with {% if rechnung.gesamtbetrag %}{{ rechnung.gesamtbetrag|int }}{% elif rechnung.total_price %}{{ rechnung.total_price|int }}{% else %}0{% endif %}</code></li>
+                    <li><code>.pay {% if rechnung.gesamtbetrag %}{{ rechnung.gesamtbetrag|int }}{% elif rechnung.total_price %}{{ rechnung.total_price|int }}{% else %}0{% endif %} 1381946657167507457</code></li>
+                </ol>
+                
+                <div class="d-grid gap-2">
+                    <button class="btn btn-primary" data-bs-toggle="modal" data-bs-target="#economyTutorialModal">
+                        <i class="fas fa-graduation-cap"></i> Detailliertes Tutorial
+                    </button>
+                    <a href="https://discord.com/channels/1129169956743946323/1298664537674747937" 
+                       class="btn btn-outline-primary" target="_blank">
+                        <i class="fab fa-discord"></i> Zum Economy Channel
+                    </a>
+                </div>
+                
+                <div class="alert alert-warning mt-3">
+                    <small>
+                        <i class="fas fa-clock"></i>
+                        <strong>Zahlungsfrist:</strong> 7 Tage nach Rechnungsdatum
+                    </small>
+                </div>
+            </div>
+        </div>
+
+        <div class="card shadow-sm">
+            <div class="card-header bg-info text-dark">
+                <h6 class="mb-0"><i class="fas fa-phone"></i> Kontakt</h6>
+            </div>
+            <div class="card-body">
+                <p class="mb-2">
+                    <i class="fas fa-envelope text-info"></i>
+                    <strong>E-Mail:</strong><br>
+                    finanzen@klinikumhamburg.de
+                </p>
+                <p class="mb-0">
+                    <i class="fas fa-clock text-info"></i>
+                    <strong>Öffnungszeiten:</strong><br>
+                    Mo-Fr: 8:00-16:00 Uhr
+                </p>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Include Economy Tutorial Modal -->
+{% include 'economy_tutorial_modal.html' %}
+
+{% endblock %}

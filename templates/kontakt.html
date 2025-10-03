@@ -1,0 +1,411 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Kontakt - Klinikum Hamburg</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.1.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+<body>
+    <!-- Navigation -->
+    <nav class="navbar navbar-expand-lg navbar-light fixed-top">
+        <div class="container">
+            <a class="navbar-brand d-flex align-items-center" href="{{ url_for('index') }}">
+                <img src="{{ url_for('static', filename='images/logo.svg') }}" alt="Klinikum Hamburg" height="40" class="me-2">
+                <span class="fw-bold">Klinikum Hamburg</span>
+            </a>
+            <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav">
+                <span class="navbar-toggler-icon"></span>
+            </button>
+            <div class="collapse navbar-collapse" id="navbarNav">
+                <ul class="navbar-nav ms-auto">
+                    <li class="nav-item">
+                        <a class="nav-link" href="{{ url_for('index') }}"><i class="fas fa-home me-1"></i>Startseite</a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="{{ url_for('team') }}"><i class="fas fa-users me-1"></i>Team</a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link active" href="{{ url_for('kontakt') }}"><i class="fas fa-envelope me-1"></i>Kontakt</a>
+                    </li>
+                    {% if is_logged_in %}
+                        <li class="nav-item">
+                            <a class="nav-link" href="{{ url_for('rechnungen_liste') }}"><i class="fas fa-file-invoice me-1"></i>Rechnungen</a>
+                        </li>
+                        <li class="nav-item dropdown">
+                            <a class="nav-link dropdown-toggle" href="#" id="navbarDropdown" role="button" data-bs-toggle="dropdown">
+                                <img src="{{ user.avatar }}" alt="Avatar" class="rounded-circle me-1" width="24" height="24">
+                                {{ user.username }}
+                            </a>
+                            <ul class="dropdown-menu">
+                                <li><a class="dropdown-item" href="{{ url_for('mitarbeiter') }}"><i class="fas fa-user-tie me-2"></i>Mitarbeiterbereich</a></li>
+                                <li><hr class="dropdown-divider"></li>
+                                <li><a class="dropdown-item" href="{{ url_for('logout') }}"><i class="fas fa-sign-out-alt me-2"></i>Abmelden</a></li>
+                            </ul>
+                        </li>
+                    {% else %}
+                        <li class="nav-item">
+                            <a class="nav-link" href="{{ url_for('discord_login') }}"><i class="fab fa-discord me-1"></i>Anmelden</a>
+                        </li>
+                    {% endif %}
+                </ul>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Hero Section -->
+    <div class="hero-section">
+        <div class="container">
+            <div class="row align-items-center min-vh-100">
+                <div class="col-lg-6">
+                    <h1 class="display-4 fw-bold mb-4 fade-in-up">
+                        <i class="fas fa-envelope text-primary me-3"></i>
+                        Kontakt
+                    </h1>
+                    <p class="lead mb-4 fade-in-up delay-1">
+                        Haben Sie Fragen oder benötigen Sie Unterstützung? Als angemeldeter Benutzer können Sie uns direkt über Discord kontaktieren.
+                    </p>
+                    <div class="row g-4 fade-in-up delay-2">
+                        <div class="col-md-6">
+                            <div class="contact-info-card">
+                                <div class="icon-circle mb-3">
+                                    <i class="fas fa-map-marker-alt"></i>
+                                </div>
+                                <h5>Adresse</h5>
+                                <p class="mb-0">Groß-Sand 1<br>20095 Hamburg</p>
+                            </div>
+                        </div>
+                        <div class="col-md-6">
+                            <div class="contact-info-card">
+                                <div class="icon-circle mb-3">
+                                    <i class="fas fa-clock"></i>
+                                </div>
+                                <h5>Öffnungszeiten</h5>
+                                <p class="mb-0">Mo-Fr: 08:00 - 18:00<br>Notaufnahme: 24/7</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-lg-6">
+                    <div class="contact-form-container fade-in-up delay-3">
+                        <div class="card shadow-lg border-0">
+                            <div class="card-header text-center py-4" style="background: var(--gradient-primary); color: var(--klinikum-black);">
+                                <h3 class="mb-0 fw-bold">
+                                    <i class="fas fa-paper-plane me-2"></i>
+                                    Nachricht senden
+                                </h3>
+                            </div>
+                            <div class="card-body p-4">
+                                <!-- Flash Messages -->
+                                {% with messages = get_flashed_messages(with_categories=true) %}
+                                    {% if messages %}
+                                        {% for category, message in messages %}
+                                            <div class="alert alert-{{ 'success' if category == 'success' else 'danger' }} alert-dismissible fade show" role="alert">
+                                                <i class="fas fa-{{ 'check-circle' if category == 'success' else 'exclamation-triangle' }} me-2"></i>
+                                                {{ message }}
+                                                <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+                                            </div>
+                                        {% endfor %}
+                                    {% endif %}
+                                {% endwith %}
+
+                                {% if is_logged_in %}
+                                <form method="POST" id="contactForm">
+                                    <!-- Benutzer-Info Anzeige -->
+                                    <div class="alert" style="background: var(--gradient-primary); color: var(--klinikum-black); border: none; margin-bottom: 20px;">
+                                        <div class="d-flex align-items-center">
+                                            <img src="{{ user.avatar }}" alt="Avatar" class="rounded-circle me-3" width="40" height="40">
+                                            <div>
+                                                <strong><i class="fas fa-user me-2"></i>Angemeldet als:</strong> {{ user.username }}<br>
+                                                <small><i class="fas fa-id-badge me-2"></i>Discord ID: {{ user.id }}</small>
+                                            </div>
+                                        </div>
+                                    </div>
+                                    
+                                    <div class="row g-3">
+                                        <div class="col-12">
+                                            <label for="abteilung" class="form-label fw-medium">
+                                                <i class="fas fa-building me-1 text-primary"></i>
+                                                Abteilung
+                                            </label>
+                                            <select class="form-select" id="abteilung" name="abteilung">
+                                                <option value="Allgemein">Allgemeine Anfrage</option>
+                                                <option value="Patientenaufnahme">Patientenaufnahme</option>
+                                                <option value="Notaufnahme">Notaufnahme</option>
+                                                <option value="Chirurgie">Chirurgie</option>
+                                                <option value="Innere Medizin">Innere Medizin</option>
+                                                <option value="Kardiologie">Kardiologie</option>
+                                                <option value="Neurologie">Neurologie</option>
+                                                <option value="Radiologie">Radiologie</option>
+                                                <option value="Verwaltung">Verwaltung</option>
+                                                <option value="Rechnungswesen">Rechnungswesen</option>
+                                                <option value="IT-Support">IT-Support</option>
+                                            </select>
+                                        </div>
+                                        <div class="col-12">
+                                            <label for="betreff" class="form-label fw-medium">
+                                                <i class="fas fa-tag me-1 text-primary"></i>
+                                                Betreff *
+                                            </label>
+                                            <input type="text" class="form-control" id="betreff" name="betreff" required>
+                                        </div>
+                                        <div class="col-12">
+                                            <label for="nachricht" class="form-label fw-medium">
+                                                <i class="fas fa-comment me-1 text-primary"></i>
+                                                Nachricht *
+                                            </label>
+                                            <textarea class="form-control" id="nachricht" name="nachricht" rows="5" required placeholder="Beschreiben Sie Ihr Anliegen..."></textarea>
+                                        </div>
+                                        <div class="col-12">
+                                            <div class="d-grid">
+                                                <button type="submit" class="btn btn-lg" style="background: var(--gradient-primary); color: var(--klinikum-black); border: none;">
+                                                    <i class="fas fa-paper-plane me-2"></i>
+                                                    Nachricht senden
+                                                </button>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </form>
+                                {% else %}
+                                <!-- Login-Aufforderung für nicht eingeloggte Benutzer -->
+                                <div class="text-center py-5">
+                                    <div class="alert alert-info" style="background: rgba(254, 202, 27, 0.1); border: 2px solid var(--klinikum-primary); color: var(--klinikum-dark);">
+                                        <i class="fas fa-info-circle me-2" style="color: var(--klinikum-primary);"></i>
+                                        <strong>Discord-Anmeldung erforderlich</strong><br>
+                                        <small>Um eine Nachricht zu senden, müssen Sie sich mit Ihrem Discord-Account anmelden.</small>
+                                    </div>
+                                    
+                                    <div class="d-grid gap-3 mt-4">
+                                        <a href="{{ url_for('discord_login', next=request.url) }}" class="btn btn-lg" style="background: var(--gradient-primary); color: var(--klinikum-black); border: none; text-decoration: none;">
+                                            <i class="fab fa-discord me-2"></i>
+                                            Mit Discord einloggen
+                                        </a>
+                                        
+                                        <div class="mt-3">
+                                            <h6 class="fw-bold mb-3">Warum Discord-Login?</h6>
+                                            <div class="row g-3">
+                                                <div class="col-md-4">
+                                                    <div class="text-center">
+                                                        <i class="fas fa-shield-alt fa-2x mb-2" style="color: var(--klinikum-primary);"></i>
+                                                        <h6>Sicherheit</h6>
+                                                        <small class="text-muted">Schutz vor Spam und Missbrauch</small>
+                                                    </div>
+                                                </div>
+                                                <div class="col-md-4">
+                                                    <div class="text-center">
+                                                        <i class="fas fa-user-check fa-2x mb-2" style="color: var(--klinikum-primary);"></i>
+                                                        <h6>Identifikation</h6>
+                                                        <small class="text-muted">Eindeutige Zuordnung Ihrer Anfrage</small>
+                                                    </div>
+                                                </div>
+                                                <div class="col-md-4">
+                                                    <div class="text-center">
+                                                        <i class="fas fa-reply fa-2x mb-2" style="color: var(--klinikum-primary);"></i>
+                                                        <h6>Schnelle Antwort</h6>
+                                                        <small class="text-muted">Direkter Kontakt über Discord</small>
+                                                    </div>
+                                                </div>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                                {% endif %}
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Zusätzliche Kontakt-Informationen -->
+    <div class="py-5" style="background: var(--gradient-bg);">
+        <div class="container">
+            <div class="row justify-content-center">
+                <div class="col-lg-10">
+                    <div class="text-center mb-5">
+                        <h2 class="fw-bold mb-3">Weitere Kontaktmöglichkeiten</h2>
+                        <p class="lead">Verschiedene Wege, um mit uns in Kontakt zu treten</p>
+                    </div>
+                    
+                    <div class="row g-4">
+                        <div class="col-md-4">
+                            <div class="card h-100 border-0 shadow-sm">
+                                <div class="card-body text-center p-4">
+                                    <div class="icon-circle mb-3 mx-auto" style="background: var(--gradient-primary); color: var(--klinikum-black);">
+                                        <i class="fas fa-ambulance"></i>
+                                    </div>
+                                    <h5 class="fw-bold mb-3">Notfall</h5>
+                                    <p class="text-muted mb-3">Bei medizinischen Notfällen</p>
+                                    <div class="alert alert-danger">
+                                        <strong>Notruf: 112</strong><br>
+                                        <small>24 Stunden erreichbar</small>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <div class="col-md-4">
+                            <div class="card h-100 border-0 shadow-sm">
+                                <div class="card-body text-center p-4">
+                                    <div class="icon-circle mb-3 mx-auto" style="background: var(--gradient-primary); color: var(--klinikum-black);">
+                                        <i class="fas fa-envelope"></i>
+                                    </div>
+                                    <h5 class="fw-bold mb-3">E-Mail</h5>
+                                    <p class="text-muted mb-3">Für allgemeine Anfragen</p>
+                                    <a href="mailto:info@klinikum-hamburg.de" class="btn btn-outline-primary">
+                                        <i class="fas fa-envelope me-2"></i>
+                                        E-Mail schreiben
+                                    </a>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <div class="col-md-4">
+                            <div class="card h-100 border-0 shadow-sm">
+                                <div class="card-body text-center p-4">
+                                    <div class="icon-circle mb-3 mx-auto" style="background: var(--gradient-primary); color: var(--klinikum-black);">
+                                        <i class="fas fa-map-marked-alt"></i>
+                                    </div>
+                                    <h5 class="fw-bold mb-3">Anfahrt</h5>
+                                    <p class="text-muted mb-3">So finden Sie uns</p>
+                                    <address class="mb-0">
+                                        <strong>Klinikum Hamburg</strong><br>
+                                        Groß-Sand 1<br>
+                                        20095 Hamburg<br>
+                                        <small class="text-muted">Stadtteil: Hamburg-Altstadt</small>
+                                    </address>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Footer -->
+    <footer style="background: var(--gradient-dark); color: var(--klinikum-white);">
+        <div class="container py-5">
+            <div class="row">
+                <div class="col-lg-4 mb-4">
+                    <div class="d-flex align-items-center mb-3">
+                        <img src="{{ url_for('static', filename='images/logo.svg') }}" alt="Klinikum Hamburg" height="40" class="me-2">
+                        <h5 class="mb-0 fw-bold" style="color: var(--klinikum-primary);">Klinikum Hamburg</h5>
+                    </div>
+                    <p class="mb-3">Städtisches Krankenhaus für exzellente medizinische Versorgung in Hamburg.</p>
+                    <div>
+                        <strong style="color: var(--klinikum-primary);">Adresse:</strong><br>
+                        Groß-Sand 1<br>
+                        20095 Hamburg
+                    </div>
+                </div>
+                
+                <div class="col-lg-4 mb-4">
+                    <h6 class="fw-bold mb-3" style="color: var(--klinikum-primary);">Standort</h6>
+                    <div class="mb-2">
+                        <i class="fas fa-map-marker-alt me-2" style="color: var(--klinikum-primary);"></i>
+                        <strong>Postleitzahl:</strong> 20095
+                    </div>
+                    <div class="mb-2">
+                        <i class="fas fa-city me-2" style="color: var(--klinikum-primary);"></i>
+                        <strong>Stadtteil:</strong> Hamburg-Altstadt
+                    </div>
+                    <div class="mb-2">
+                        <i class="fas fa-envelope me-2" style="color: var(--klinikum-primary);"></i>
+                        <strong>E-Mail:</strong> <a href="mailto:info@klinikum-hamburg.de" style="color: var(--klinikum-white); text-decoration: none;">info@klinikum-hamburg.de</a>
+                    </div>
+                </div>
+                
+                <div class="col-lg-4 mb-4">
+                    <h6 class="fw-bold mb-3" style="color: var(--klinikum-primary);">Öffnungszeiten</h6>
+                    <div class="mb-2">
+                        <i class="fas fa-clock me-2" style="color: var(--klinikum-primary);"></i>
+                        <strong>Mo-Fr:</strong> 08:00 - 18:00 Uhr
+                    </div>
+                    <div class="mb-2">
+                        <i class="fas fa-hospital me-2" style="color: var(--klinikum-primary);"></i>
+                        <strong>Notaufnahme:</strong> 24/7
+                    </div>
+                    <div class="alert mt-3" style="background: rgba(254, 202, 27, 0.1); border: 1px solid var(--klinikum-primary); color: var(--klinikum-primary);">
+                        <i class="fas fa-info-circle me-2"></i>
+                        <small>Kontaktformular verfügbar</small>
+                    </div>
+                </div>
+            </div>
+            
+            <hr style="border-color: var(--klinikum-primary); opacity: 0.3;">
+            
+            <div class="row align-items-center">
+                <div class="col-md-6">
+                    <p class="mb-0">&copy; 2025 Klinikum Hamburg. Alle Rechte vorbehalten.</p>
+                </div>
+                <div class="col-md-6 text-md-end">
+                    <small style="color: var(--klinikum-primary);">Kontakt über sicheres Formular</small>
+                </div>
+            </div>
+        </div>
+    </footer>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.1.3/dist/js/bootstrap.bundle.min.js"></script>
+    
+    <style>
+        .contact-info-card {
+            text-align: center;
+            padding: 2rem;
+            background: var(--klinikum-white);
+            border-radius: 12px;
+            box-shadow: var(--shadow-md);
+            border: 2px solid transparent;
+            transition: all 0.3s ease;
+        }
+        
+        .contact-info-card:hover {
+            border-color: var(--klinikum-primary);
+            transform: translateY(-5px);
+        }
+        
+        .contact-form-container {
+            position: relative;
+        }
+        
+        .contact-form-container::before {
+            content: '';
+            position: absolute;
+            top: -10px;
+            left: -10px;
+            right: -10px;
+            bottom: -10px;
+            background: var(--gradient-primary);
+            border-radius: 20px;
+            z-index: -1;
+            opacity: 0.1;
+        }
+        
+        .icon-circle {
+            width: 60px;
+            height: 60px;
+            border-radius: 50%;
+            background: var(--gradient-primary);
+            color: var(--klinikum-black);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.5rem;
+            box-shadow: var(--shadow-md);
+        }
+        
+        .form-control:focus, .form-select:focus {
+            border-color: var(--klinikum-primary);
+            box-shadow: 0 0 0 0.2rem rgba(254, 202, 27, 0.25);
+        }
+        
+        .btn:hover {
+            transform: translateY(-2px);
+            box-shadow: var(--shadow-lg);
+        }
+    </style>
+</body>
+</html>

@@ -1,0 +1,630 @@
+{% extends "base.html" %}
+
+{% block title %}Mitarbeiterbereich - Städtisches Klinikum Hamburg{% endblock %}
+
+{% block content %}
+<!-- Hero Section -->
+<div class="mitarbeiter-hero">
+    <div class="container">
+        <div class="row align-items-center">
+            <div class="col-lg-8 mx-auto text-center">
+                <div class="hero-content">
+                    <div class="hero-badge">
+                        <i class="fas fa-shield-alt"></i>
+                        Geschützter Bereich
+                    </div>
+                    <h1 class="display-2 mb-4 fade-in-up">
+                        <i class="fas fa-user-tie text-primary"></i>
+                        Mitarbeiterbereich
+                    </h1>
+                    <p class="lead mb-4 fade-in-up delay-1">
+                        Willkommen im internen Arbeitsbereich des Städtischen Klinikums Hamburg
+                    </p>
+                    <div class="hero-stats fade-in-up delay-2">
+                        <div class="stat-item">
+                            <i class="fas fa-clock text-success"></i>
+                            <span>24/7 Verfügbar</span>
+                        </div>
+                        <div class="stat-item">
+                            <i class="fas fa-lock text-warning"></i>
+                            <span>Sicher & Verschlüsselt</span>
+                        </div>
+                        <div class="stat-item">
+                            <i class="fas fa-users text-info"></i>
+                            <span>Nur für Mitarbeiter</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <!-- Animated Background -->
+    <div class="hero-bg">
+        <div class="floating-shapes">
+            <div class="shape shape-1"></div>
+            <div class="shape shape-2"></div>
+            <div class="shape shape-3"></div>
+            <div class="shape shape-4"></div>
+            <div class="shape shape-5"></div>
+        </div>
+    </div>
+</div>
+
+<!-- Quick Access Section -->
+<div class="quick-access-section py-5">
+    <div class="container">
+        <div class="text-center mb-5">
+            <h2 class="section-title">
+                <i class="fas fa-tachometer-alt text-primary"></i>
+                Schnellzugriff
+            </h2>
+            <p class="section-subtitle">Ihre wichtigsten Tools und Funktionen</p>
+        </div>
+        
+        <div class="row g-4">
+            <!-- Rechnungsverwaltung - Aktiv -->
+            <div class="col-lg-4 col-md-6">
+                <div class="access-card active-card" onclick="window.location.href='/mitarbeiter/rechnungen'">
+                    <div class="card-icon">
+                        <i class="fas fa-file-invoice-dollar"></i>
+                    </div>
+                    <h4>Rechnungsverwaltung</h4>
+                    <p>Erstellen, bearbeiten und verwalten Sie Rechnungen</p>
+                    <div class="card-status">
+                        <span class="status-badge active-badge">Verfügbar</span>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="col-lg-4 col-md-6">
+                <div class="access-card">
+                    <div class="card-icon">
+                        <i class="fas fa-file-medical"></i>
+                    </div>
+                    <h4>Patientenakten</h4>
+                    <p>Sichere Verwaltung von Patientendaten</p>
+                    <div class="card-status">
+                        <span class="status-badge coming-soon">Bald verfügbar</span>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="col-lg-4 col-md-6">
+                <div class="access-card">
+                    <div class="card-icon">
+                        <i class="fas fa-comments"></i>
+                    </div>
+                    <h4>Interne Kommunikation</h4>
+                    <p>Nachrichten und Ankündigungen</p>
+                    <div class="card-status">
+                        <span class="status-badge coming-soon">Bald verfügbar</span>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="col-lg-4 col-md-6">
+                <div class="access-card">
+                    <div class="card-icon">
+                        <i class="fas fa-chart-line"></i>
+                    </div>
+                    <h4>Berichte & Statistiken</h4>
+                    <p>Auswertungen und Kennzahlen</p>
+                    <div class="card-status">
+                        <span class="status-badge coming-soon">Bald verfügbar</span>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="col-lg-4 col-md-6">
+                <div class="access-card">
+                    <div class="card-icon">
+                        <i class="fas fa-cog"></i>
+                    </div>
+                    <h4>Einstellungen</h4>
+                    <p>Persönliche Konfiguration</p>
+                    <div class="card-status">
+                        <span class="status-badge coming-soon">Bald verfügbar</span>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="col-lg-4 col-md-6">
+                <div class="access-card">
+                    <div class="card-icon">
+                        <i class="fas fa-question-circle"></i>
+                    </div>
+                    <h4>Hilfe & Support</h4>
+                    <p>Dokumentation und Unterstützung</p>
+                    <div class="card-status">
+                        <span class="status-badge coming-soon">Bald verfügbar</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Welcome Message Section -->
+<div class="welcome-section py-5">
+    <div class="container">
+        <div class="row align-items-center">
+            <div class="col-lg-6">
+                <div class="welcome-content">
+                    <h2 class="mb-4">
+                        <i class="fas fa-heart text-danger"></i>
+                        Herzlich Willkommen
+                    </h2>
+                    <p class="lead mb-4">
+                        Als geschätzter Mitarbeiter des Städtischen Klinikums Hamburg haben Sie 
+                        Zugang zu unserem internen Arbeitsbereich.
+                    </p>
+                    <div class="welcome-features">
+                        <div class="feature-item">
+                            <i class="fas fa-check-circle text-success"></i>
+                            <span>Sichere Datenübertragung</span>
+                        </div>
+                        <div class="feature-item">
+                            <i class="fas fa-check-circle text-success"></i>
+                            <span>Benutzerfreundliche Oberfläche</span>
+                        </div>
+                        <div class="feature-item">
+                            <i class="fas fa-check-circle text-success"></i>
+                            <span>Mobile Optimierung</span>
+                        </div>
+                        <div class="feature-item">
+                            <i class="fas fa-check-circle text-success"></i>
+                            <span>24/7 Verfügbarkeit</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div class="col-lg-6">
+                <div class="welcome-graphic">
+                    <div class="graphic-container">
+                        <div class="medical-icons">
+                            <div class="icon-float icon-1">
+                                <i class="fas fa-heartbeat"></i>
+                            </div>
+                            <div class="icon-float icon-2">
+                                <i class="fas fa-stethoscope"></i>
+                            </div>
+                            <div class="icon-float icon-3">
+                                <i class="fas fa-user-md"></i>
+                            </div>
+                            <div class="icon-float icon-4">
+                                <i class="fas fa-hospital"></i>
+                            </div>
+                            <div class="icon-float icon-5">
+                                <i class="fas fa-ambulance"></i>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Footer Info -->
+<div class="info-section py-4">
+    <div class="container">
+        <div class="row">
+            <div class="col-12 text-center">
+                <div class="info-card">
+                    <h6><i class="fas fa-info-circle text-info"></i> Wichtige Information</h6>
+                    <p class="mb-0">
+                        Dieser Bereich befindet sich noch in der Entwicklung. 
+                        Neue Features werden kontinuierlich hinzugefügt.
+                    </p>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Custom Styles -->
+<style>
+/* Hero Section */
+.mitarbeiter-hero {
+    background: linear-gradient(135deg, #1a365d 0%, #2d3748 50%, #1a202c 100%);
+    padding: 120px 0 80px;
+    position: relative;
+    overflow: hidden;
+    color: white;
+}
+
+.hero-badge {
+    display: inline-block;
+    background: #feca57;
+    color: #2d3436;
+    padding: 0.5rem 1.5rem;
+    border-radius: 50px;
+    font-size: 0.9rem;
+    font-weight: 700;
+    margin-bottom: 2rem;
+    box-shadow: 0 4px 15px rgba(254, 202, 87, 0.3);
+}
+
+.hero-stats {
+    display: flex;
+    justify-content: center;
+    gap: 2rem;
+    flex-wrap: wrap;
+    margin-top: 3rem;
+}
+
+.stat-item {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    background: rgba(255, 255, 255, 0.15);
+    border: 2px solid rgba(255, 255, 255, 0.2);
+    padding: 1rem 1.5rem;
+    border-radius: 25px;
+    backdrop-filter: blur(10px);
+    font-weight: 600;
+    color: white;
+}
+
+/* Animated Background */
+.hero-bg {
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    pointer-events: none;
+}
+
+.floating-shapes {
+    position: relative;
+    width: 100%;
+    height: 100%;
+}
+
+.shape {
+    position: absolute;
+    background: rgba(255, 255, 255, 0.1);
+    border-radius: 50%;
+    animation: float 6s ease-in-out infinite;
+}
+
+.shape-1 {
+    width: 80px;
+    height: 80px;
+    top: 20%;
+    left: 10%;
+    animation-delay: 0s;
+}
+
+.shape-2 {
+    width: 60px;
+    height: 60px;
+    top: 60%;
+    right: 15%;
+    animation-delay: 2s;
+}
+
+.shape-3 {
+    width: 100px;
+    height: 100px;
+    bottom: 20%;
+    left: 20%;
+    animation-delay: 4s;
+}
+
+.shape-4 {
+    width: 40px;
+    height: 40px;
+    top: 30%;
+    right: 30%;
+    animation-delay: 1s;
+}
+
+.shape-5 {
+    width: 70px;
+    height: 70px;
+    bottom: 40%;
+    right: 10%;
+    animation-delay: 3s;
+}
+
+/* Quick Access Section */
+.quick-access-section {
+    background: linear-gradient(135deg, #f8f9fa 0%, #e9ecef 100%);
+}
+
+.section-title {
+    font-size: 2.5rem;
+    font-weight: 700;
+    color: var(--klinikum-dark);
+    margin-bottom: 1rem;
+}
+
+.section-subtitle {
+    font-size: 1.2rem;
+    color: var(--klinikum-dark);
+    opacity: 0.7;
+}
+
+.access-card {
+    background: white;
+    padding: 2.5rem 2rem;
+    border-radius: 20px;
+    box-shadow: var(--shadow-lg);
+    text-align: center;
+    transition: all 0.4s ease;
+    border: none;
+    position: relative;
+    overflow: hidden;
+    height: 100%;
+}
+
+.access-card:hover {
+    transform: translateY(-10px);
+    box-shadow: 0 20px 60px rgba(254, 202, 27, 0.3);
+}
+
+.card-icon {
+    width: 80px;
+    height: 80px;
+    background: linear-gradient(135deg, #0984e3, #74b9ff);
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    margin: 0 auto 1.5rem;
+    font-size: 2rem;
+    color: white;
+    box-shadow: 0 8px 25px rgba(9, 132, 227, 0.3);
+}
+
+.access-card h4 {
+    color: #2d3436;
+    font-weight: 700;
+    margin-bottom: 1rem;
+    font-size: 1.3rem;
+}
+
+.access-card p {
+    color: #636e72;
+    font-weight: 500;
+    margin-bottom: 1.5rem;
+    line-height: 1.6;
+}
+
+.card-status {
+    position: absolute;
+    bottom: 1rem;
+    left: 50%;
+    transform: translateX(-50%);
+}
+
+.status-badge {
+    background: linear-gradient(135deg, #00b894, #00cec9);
+    color: white;
+    padding: 0.4rem 1rem;
+    border-radius: 20px;
+    font-size: 0.8rem;
+    font-weight: 600;
+    box-shadow: 0 4px 15px rgba(0, 184, 148, 0.3);
+}
+
+.coming-soon {
+    background: linear-gradient(135deg, #fd79a8, #e84393);
+    box-shadow: 0 4px 15px rgba(232, 67, 147, 0.3);
+}
+
+.active-badge {
+    background: linear-gradient(135deg, #00b894, #00cec9);
+    box-shadow: 0 4px 15px rgba(0, 184, 148, 0.3);
+}
+
+.active-card {
+    cursor: pointer;
+    border: 2px solid #00b894;
+}
+
+.active-card:hover {
+    transform: translateY(-15px);
+    box-shadow: 0 25px 70px rgba(0, 184, 148, 0.4);
+    border-color: #00cec9;
+}
+
+/* Welcome Section */
+.welcome-section {
+    background: white;
+}
+
+.welcome-features {
+    display: flex;
+    flex-direction: column;
+    gap: 1rem;
+}
+
+.feature-item {
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+    font-size: 1.1rem;
+    color: var(--klinikum-dark);
+}
+
+.welcome-graphic {
+    position: relative;
+    height: 400px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.graphic-container {
+    position: relative;
+    width: 300px;
+    height: 300px;
+}
+
+.medical-icons {
+    position: relative;
+    width: 100%;
+    height: 100%;
+}
+
+.icon-float {
+    position: absolute;
+    width: 60px;
+    height: 60px;
+    background: var(--gradient-primary);
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: white;
+    font-size: 1.5rem;
+    animation: float 4s ease-in-out infinite;
+}
+
+.icon-1 {
+    top: 0;
+    left: 50%;
+    transform: translateX(-50%);
+    animation-delay: 0s;
+}
+
+.icon-2 {
+    top: 25%;
+    right: 0;
+    animation-delay: 0.8s;
+}
+
+.icon-3 {
+    bottom: 25%;
+    right: 0;
+    animation-delay: 1.6s;
+}
+
+.icon-4 {
+    bottom: 0;
+    left: 50%;
+    transform: translateX(-50%);
+    animation-delay: 2.4s;
+}
+
+.icon-5 {
+    top: 25%;
+    left: 0;
+    animation-delay: 3.2s;
+}
+
+/* Info Section */
+.info-section {
+    background: var(--klinikum-dark);
+    color: white;
+}
+
+.info-card {
+    background: rgba(255, 255, 255, 0.1);
+    padding: 1.5rem;
+    border-radius: 15px;
+    backdrop-filter: blur(10px);
+}
+
+/* Animations */
+@keyframes float {
+    0%, 100% {
+        transform: translateY(0px);
+    }
+    50% {
+        transform: translateY(-20px);
+    }
+}
+
+.fade-in-up {
+    opacity: 0;
+    transform: translateY(30px);
+    animation: fadeInUp 1s ease forwards;
+}
+
+.delay-1 { animation-delay: 0.2s; }
+.delay-2 { animation-delay: 0.4s; }
+
+@keyframes fadeInUp {
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+/* Responsive Design */
+@media (max-width: 768px) {
+    .mitarbeiter-hero {
+        padding: 80px 0 60px;
+    }
+    
+    .section-title {
+        font-size: 2rem;
+    }
+    
+    .hero-stats {
+        flex-direction: column;
+        align-items: center;
+        gap: 1rem;
+    }
+    
+    .access-card {
+        padding: 2rem 1.5rem;
+    }
+    
+    .card-icon {
+        width: 60px;
+        height: 60px;
+        font-size: 1.5rem;
+    }
+    
+    .welcome-graphic {
+        height: 250px;
+        margin-top: 2rem;
+    }
+    
+    .graphic-container {
+        width: 200px;
+        height: 200px;
+    }
+    
+    .icon-float {
+        width: 45px;
+        height: 45px;
+        font-size: 1.2rem;
+    }
+}
+</style>
+
+<!-- JavaScript -->
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    // Add entrance animations
+    const observerOptions = {
+        threshold: 0.1,
+        rootMargin: '0px 0px -50px 0px'
+    };
+    
+    const observer = new IntersectionObserver((entries) => {
+        entries.forEach(entry => {
+            if (entry.isIntersecting) {
+                entry.target.style.opacity = '1';
+                entry.target.style.transform = 'translateY(0)';
+            }
+        });
+    }, observerOptions);
+    
+    // Observe all access cards
+    document.querySelectorAll('.access-card').forEach(card => {
+        card.style.opacity = '0';
+        card.style.transform = 'translateY(30px)';
+        card.style.transition = 'all 0.6s ease';
+        observer.observe(card);
+    });
+});
+</script>
+{% endblock %}
